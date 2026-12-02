@@ -6,11 +6,11 @@ import {
 import { Lexend_400Regular, Lexend_500Medium, Lexend_600SemiBold } from '@expo-google-fonts/lexend';
 import { Literata_400Regular, Literata_600SemiBold } from '@expo-google-fonts/literata';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Slot, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProfileProvider, useProfile } from '@/client/profile-context';
 
@@ -42,7 +42,13 @@ function Gate() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: '#EEF1F4' } }} />
+      {/* Web: one screen in the DOM at a time (one main landmark, browser back works).
+          Native: a stack for back gestures, with no transition animation. */}
+      {Platform.OS === 'web' ? (
+        <Slot />
+      ) : (
+        <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: '#EEF1F4' } }} />
+      )}
     </>
   );
 }

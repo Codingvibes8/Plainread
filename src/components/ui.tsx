@@ -18,7 +18,11 @@ export function H1({ children }: { children: ReactNode }) {
 
 export function H2({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <Text role="heading" aria-level={2} className={`font-ui-bold text-ink text-xl leading-8 mt-6 mb-2 ${className}`}>
+    <Text
+      role="heading"
+      aria-level={2}
+      className={`font-ui-bold text-ink text-xl leading-8 mb-2 ${/\bmt-/.test(className) ? '' : 'mt-6'} ${className}`}
+    >
       {children}
     </Text>
   );
