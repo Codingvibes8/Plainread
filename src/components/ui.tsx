@@ -24,6 +24,19 @@ export function H2({ children, className = '' }: { children: ReactNode; classNam
   );
 }
 
+/** Lets a heading receive programmatic focus on web (tabIndex is web-only). */
+export const focusTarget: object = Platform.OS === 'web' ? { tabIndex: -1 } : {};
+
+function NavLink({ href, label, brand = false }: { href: Href; label: string; brand?: boolean }) {
+  return (
+    <Link href={href} asChild>
+      <Pressable role="link" className="min-h-target min-w-target justify-center rounded-md px-3">
+        <Text className={brand ? 'font-ui-bold text-lg text-accent' : 'font-ui-medium text-base text-ink'}>{label}</Text>
+      </Pressable>
+    </Link>
+  );
+}
+
 const NAV: { href: Href; label: string }[] = [
   { href: '/import', label: 'Import' },
   { href: '/calibrate', label: 'Find my settings' },
@@ -34,18 +47,10 @@ export function AppHeader() {
   return (
     <View role="banner" className="border-b border-line bg-card">
       <View className="w-full max-w-4xl self-center flex-row flex-wrap items-center gap-x-2 px-4 py-2">
-        <Link href="/" className="min-h-target justify-center pr-3 font-ui-bold text-lg text-accent">
-          Plainread
-        </Link>
+        <NavLink href="/" label="Plainread" brand />
         <View role="navigation" aria-label="Main" className="flex-row flex-wrap gap-x-1">
           {NAV.map((n) => (
-            <Link
-              key={String(n.href)}
-              href={n.href}
-              className="min-h-target min-w-target justify-center rounded-md px-3 font-ui-medium text-ink"
-            >
-              {n.label}
-            </Link>
+            <NavLink key={String(n.href)} href={n.href} label={n.label} />
           ))}
         </View>
       </View>
@@ -59,7 +64,7 @@ export function Screen({ children, wide = false, scroll = true }: { children: Re
     <View
       nativeID="main"
       role="main"
-      {...(Platform.OS === 'web' ? { tabIndex: -1 as const } : {})}
+      {...focusTarget}
       className={`w-full ${wide ? 'max-w-5xl' : 'max-w-3xl'} self-center px-4 py-6`}
     >
       {children}
@@ -106,15 +111,15 @@ export function Button({ label, variant = 'secondary', pressed, className = '', 
 }
 
 export function LinkButton({ href, label, variant = 'secondary' }: { href: Href; label: string; variant?: 'primary' | 'secondary' }) {
+  const primary = variant === 'primary';
   return (
-    <Link
-      href={href}
-      role="link"
-      className={`min-h-target items-center justify-center rounded-lg border-2 px-4 py-2 font-ui-medium text-base ${
-        variant === 'primary' ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card text-ink'
-      }`}
-    >
-      {label}
+    <Link href={href} asChild>
+      <Pressable
+        role="link"
+        className={`min-h-target self-start items-center justify-center rounded-lg border-2 px-4 py-2 ${primary ? 'border-accent bg-accent' : 'border-line bg-card'}`}
+      >
+        <Text className={`font-ui-medium text-base ${primary ? 'text-accent-ink' : 'text-ink'}`}>{label}</Text>
+      </Pressable>
     </Link>
   );
 }
